@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#06060f" />
+<title>Mi Arcade — solo mis apps elegidas</title>
+<meta name="description" content="Mi Arcade de KMM: solo las apps que yo elijo. Hecho por Kamyar." />
+<meta property="og:title" content="Mi Arcade — KMM" />
+<meta property="og:description" content="Solo las apps que yo elijo." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#06060f;
+    --neon1:#00e5ff;
+    --neon2:#ff2bd6;
+    --neon3:#9b5cff;
+    --card:#0f1026;
+    --text:#eaf0ff;
+    --muted:#8a92c7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Rubik',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100%;
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* animated neon background, different from the light main arcade */
+  body::before{
+    content:"";position:fixed;inset:-20%;z-index:0;
+    background:
+      radial-gradient(40% 40% at 15% 20%, rgba(0,229,255,.22), transparent 70%),
+      radial-gradient(45% 45% at 85% 15%, rgba(255,43,214,.20), transparent 70%),
+      radial-gradient(50% 50% at 50% 95%, rgba(155,92,255,.22), transparent 70%);
+    filter:blur(10px);
+    animation:drift 16s ease-in-out infinite alternate;
+  }
+  @keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
+  .stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5}
+
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:28px 18px 80px}
+
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    flex-wrap:wrap;margin-bottom:32px;
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;
+    background:linear-gradient(135deg,var(--neon1),var(--neon3));
+    box-shadow:0 0 24px rgba(0,229,255,.5), inset 0 0 12px rgba(255,255,255,.3);
+  }
+  h1{
+    font-family:'Orbitron',sans-serif;font-weight:900;letter-spacing:1px;
+    font-size:clamp(26px,5vw,42px);line-height:1;
+    background:linear-gradient(90deg,var(--neon1),var(--neon2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 28px rgba(255,43,214,.25);
+  }
+  .sub{color:var(--muted);font-size:14px;margin-top:6px}
+
+  .lang{
+    display:flex;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+    border-radius:999px;padding:4px;
+  }
+  .lang button{
+    border:0;background:transparent;color:var(--muted);font-weight:700;cursor:pointer;
+    padding:6px 14px;border-radius:999px;font-family:inherit;font-size:13px;
+  }
+  .lang button.on{background:linear-gradient(135deg,var(--neon1),var(--neon3));color:#06060f}
+
+  /* grid of app tiles */
+  .grid{
+    display:grid;gap:18px;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  }
+  .tile{
+    position:relative;display:block;text-decoration:none;color:inherit;
+    background:linear-gradient(160deg,var(--card),#0a0b1c);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:20px;padding:22px;overflow:hidden;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    outline:none;
+  }
+  .tile:hover,.tile:focus-visible{
+    transform:translateY(-6px);
+    border-color:rgba(0,229,255,.55);
+    box-shadow:0 14px 40px rgba(0,0,0,.5), 0 0 30px rgba(0,229,255,.25);
+  }
+  .tile .glow{
+    position:absolute;inset:0;z-index:0;opacity:.0;transition:opacity .2s;
+    background:radial-gradient(60% 60% at 50% 0%, rgba(255,43,214,.25), transparent 70%);
+  }
+  .tile:hover .glow{opacity:1}
+  .tile .ic{
+    position:relative;z-index:1;width:62px;height:62px;border-radius:16px;display:grid;place-items:center;
+    font-size:34px;margin-bottom:14px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  }
+  .tile h3{position:relative;z-index:1;font-family:'Orbitron',sans-serif;font-size:19px;letter-spacing:.5px}
+  .tile p{position:relative;z-index:1;color:var(--muted);font-size:13px;margin-top:6px;line-height:1.4}
+  .tile .play{
+    position:relative;z-index:1;display:inline-block;margin-top:14px;font-weight:700;font-size:13px;
+    color:var(--neon1);
+  }
+
+  /* empty state */
+  .empty{
+    text-align:center;padding:70px 20px;border:2px dashed rgba(255,255,255,.14);
+    border-radius:24px;background:rgba(255,255,255,.02);
+  }
+  .empty .big{font-size:60px;margin-bottom:14px}
+  .empty h2{font-family:'Orbitron',sans-serif;font-size:22px;margin-bottom:10px}
+  .empty p{color:var(--muted);max-width:420px;margin:0 auto;line-height:1.5}
+
+  footer{margin-top:50px;text-align:center;color:var(--muted);font-size:13px}
+  footer a{color:var(--neon1);text-decoration:none}
+
+  /* ---------- Chat (Discord-style) ---------- */
+  .chat-fab{
+    position:fixed;right:18px;bottom:18px;z-index:50;
+    display:flex;align-items:center;gap:8px;
+    border:0;cursor:pointer;font-family:inherit;font-weight:700;color:#06060f;
+    padding:14px 18px;border-radius:999px;font-size:15px;
+    background:linear-gradient(135deg,var(--neon1),var(--neon3));
+    box-shadow:0 10px 30px rgba(0,229,255,.4);
+  }
+  .chat-fab .dot{width:9px;height:9px;border-radius:50%;background:#19f07a;box-shadow:0 0 8px #19f07a}
+  .chat-panel{
+    position:fixed;right:18px;bottom:18px;z-index:60;width:min(380px,calc(100vw - 24px));
+    height:min(560px,calc(100vh - 24px));display:none;flex-direction:column;
+    background:#0b0c1e;border:1px solid rgba(255,255,255,.12);border-radius:20px;overflow:hidden;
+    box-shadow:0 24px 70px rgba(0,0,0,.6);
+  }
+  .chat-panel.open{display:flex}
+  .chat-head{
+    display:flex;align-items:center;gap:10px;padding:14px 16px;
+    background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(155,92,255,.18));
+    border-bottom:1px solid rgba(255,255,255,.1);
+  }
+  .chat-head h4{font-family:'Orbitron',sans-serif;font-size:15px;letter-spacing:.5px}
+  .chat-head .online{margin-left:auto;font-size:12px;color:#19f07a;font-weight:700}
+  .chat-head .x{background:transparent;border:0;color:var(--muted);font-size:20px;cursor:pointer;line-height:1}
+  .chat-warn{font-size:11px;color:#ffd36b;background:rgba(255,211,107,.08);padding:7px 14px;text-align:center}
+  .chat-msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+  .msg{max-width:85%;align-self:flex-start}
+  .msg .who{font-size:11px;color:var(--neon1);font-weight:700;margin-bottom:2px}
+  .msg .bubble{background:rgba(255,255,255,.07);padding:8px 11px;border-radius:12px;font-size:14px;word-wrap:break-word;line-height:1.35}
+  .msg.me{align-self:flex-end}
+  .msg.me .who{color:var(--neon2);text-align:right}
+  .msg.me .bubble{background:linear-gradient(135deg,rgba(0,229,255,.25),rgba(155,92,255,.25))}
+  .msg.sys{align-self:center;max-width:100%}
+  .msg.sys .bubble{background:transparent;color:var(--muted);font-size:12px;font-style:italic}
+  .chat-foot{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(255,255,255,.1)}
+  .chat-foot input{
+    flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    border-radius:12px;color:var(--text);padding:10px 12px;font-family:inherit;font-size:14px;outline:none;
+  }
+  .chat-foot button{
+    border:0;cursor:pointer;border-radius:12px;padding:0 16px;font-weight:700;color:#06060f;
+    background:linear-gradient(135deg,var(--neon1),var(--neon3));font-family:inherit;
+  }
+  .name-row{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(255,255,255,.1)}
+  .name-row input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;color:var(--text);padding:10px 12px;font-family:inherit;font-size:14px;outline:none}
+  .name-row button{border:0;cursor:pointer;border-radius:12px;padding:0 16px;font-weight:700;color:#06060f;background:linear-gradient(135deg,var(--neon1),var(--neon3));font-family:inherit}
+
+  /* channels */
+  .chat-channels{display:flex;gap:6px;padding:9px 12px;overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.08)}
+  .ch-chip{flex:0 0 auto;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--muted);
+    border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .ch-chip.on{background:linear-gradient(135deg,var(--neon1),var(--neon3));color:#06060f;border-color:transparent}
+  /* avatars */
+  .avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:0 0 auto;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+  .msg{display:flex;gap:8px;align-items:flex-end}
+  .msg.me{flex-direction:row-reverse}
+  .msg .body{max-width:78%}
+  .msg.sys{justify-content:center}
+  /* typing */
+  .typing{min-height:16px;padding:0 16px 4px;font-size:11px;color:var(--muted);font-style:italic}
+  /* emoji quick bar */
+  .emojis{display:flex;gap:4px;padding:0 10px 8px;flex-wrap:wrap}
+  .emojis button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:9px;
+    font-size:17px;cursor:pointer;padding:3px 7px}
+  /* online list overlay */
+  .online-list{position:absolute;top:52px;right:10px;left:10px;max-height:60%;overflow-y:auto;z-index:5;
+    background:#111236;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px;display:none;
+    box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  .online-list.open{display:block}
+  .online-list h5{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:4px 8px}
+  .online-item{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:10px;font-size:14px}
+  .online-item .pres{width:8px;height:8px;border-radius:50%;background:#19f07a;box-shadow:0 0 6px #19f07a;margin-left:auto}
+  /* avatar picker */
+  .av-pick{display:flex;gap:4px;flex-wrap:wrap;padding:6px 10px 0}
+  .av-pick button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:9px;font-size:18px;cursor:pointer;padding:3px 7px}
+  .av-pick button.on{border-color:var(--neon1);background:rgba(0,229,255,.18)}
+
+  /* first-visit welcome */
+  .welcome{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;
+    background:rgba(4,4,12,.86);backdrop-filter:blur(6px)}
+  .welcome.open{display:flex}
+  .welcome .card{width:min(420px,100%);background:linear-gradient(160deg,#12132c,#0a0b1c);
+    border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:26px;text-align:center;
+    box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .welcome .emoji{font-size:52px;margin-bottom:8px}
+  .welcome h2{font-family:'Orbitron',sans-serif;font-size:22px;margin-bottom:6px}
+  .welcome p{color:var(--muted);font-size:14px;margin-bottom:16px;line-height:1.5}
+  .welcome .label{text-align:left;font-size:12px;color:var(--muted);font-weight:700;margin:14px 2px 6px;text-transform:uppercase;letter-spacing:.5px}
+  .welcome input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    border-radius:14px;color:var(--text);padding:13px 15px;font-family:inherit;font-size:16px;outline:none}
+  .welcome input:focus{border-color:var(--neon1)}
+  .welcome .av-grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}
+  .welcome .av-grid button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    border-radius:12px;font-size:22px;cursor:pointer;padding:6px 9px}
+  .welcome .av-grid button.on{border-color:var(--neon1);background:rgba(0,229,255,.2);transform:scale(1.08)}
+  .welcome .go{width:100%;margin-top:18px;border:0;cursor:pointer;border-radius:14px;padding:14px;
+    font-weight:800;font-size:16px;color:#06060f;font-family:'Orbitron',sans-serif;letter-spacing:.5px;
+    background:linear-gradient(135deg,var(--neon1),var(--neon2))}
+  .welcome .tip{font-size:11px;color:#ffd36b;margin-top:12px}
+</style>
+</head>
+<body>
+<canvas class="stars"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🚀</div>
+      <div>
+        <h1>MI ARCADE</h1>
+        <div class="sub" data-i18n="sub">Solo las apps que yo elijo</div>
+      </div>
+    </div>
+    <div class="lang">
+      <button data-lang="es" class="on">ES</button>
+      <button data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>
+    <span data-i18n="made">Hecho por Kamyar (KMM)</span> ·
+    <a href="https://kmaram16.github.io/arcade/" data-i18n="other">Mi arcade grande →</a>
+  </footer>
+</div>
+
+<!-- ===================== CHAT (Discord-style) ===================== -->
+<button class="chat-fab" id="chatFab"><span class="dot"></span> Chat <span id="fabCount"></span></button>
+
+<section class="chat-panel" id="chatPanel" aria-label="Chat">
+  <div class="chat-head">
+    <h4>💬 Chat</h4>
+    <button class="online" id="onlineBtn" title="Quién está en línea">🟢 <span id="onlineCount">0</span> en línea</button>
+    <button class="x" id="chatClose" title="Cerrar">✕</button>
+  </div>
+  <div class="chat-warn" id="chatWarn">⚠️ No compartas tu nombre real, teléfono, dirección ni contraseñas.</div>
+
+  <div class="online-list" id="onlineList"></div>
+
+  <div class="chat-channels" id="channels"></div>
+
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="typing" id="typing"></div>
+
+  <div class="emojis" id="emojis"></div>
+  <div class="chat-foot" id="chatFoot">
+    <input id="chatInput" maxlength="300" placeholder="Escribe un mensaje…" autocomplete="off" />
+    <button id="chatSend">➤</button>
+  </div>
+</section>
+
+<!-- First-visit welcome: asks your name ONCE, then saved on this device forever -->
+<div class="welcome" id="welcome">
+  <div class="card">
+    <div class="emoji">🚀</div>
+    <h2>¡Bienvenido a Mi Arcade!</h2>
+    <p>Elige tu apodo y tu avatar.<br>Solo se pregunta una vez — se guarda en este dispositivo.</p>
+    <div class="label">Tu apodo</div>
+    <input id="nameInput" maxlength="16" placeholder="Ej: KMM, Dragón, Estrella…" autocomplete="off" />
+    <div class="label">Tu avatar</div>
+    <div class="av-grid" id="avPick"></div>
+    <button class="go" id="nameSave">¡Entrar! ▸</button>
+    <div class="tip">⚠️ Usa un apodo, no tu nombre real. No compartas datos personales.</div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script>
+/* ============================================================
+   MIS APPS  —  Mi Arcade
+   ------------------------------------------------------------
+   Esta lista empieza VACÍA a propósito.
+   Solo se añade una app cuando Kamyar lo diga.
+
+   Para añadir una, copia este bloque dentro de los [ ]:
+
+   {
+     id: "miapp",
+     name: "Nombre",
+     name_en: "Name",
+     tagline: "Qué es, corto.",
+     tagline_en: "What it is, short.",
+     icon: "🎮",
+     url: "https://..."
+   },
+   ============================================================ */
+const APPS = [
+
+  {
+    id: "minecraft-classic",
+    name: "Minecraft Classic",
+    name_en: "Minecraft Classic",
+    tagline: "Construye con bloques — la versión gratis de Mojang.",
+    tagline_en: "Build with blocks — Mojang's free version.",
+    icon: "🧱",
+    url: "https://classic.minecraft.net"
+  },
+  {
+    id: "subway-surfers",
+    name: "Subway Surfers",
+    name_en: "Subway Surfers",
+    tagline: "Corre por las vías y esquiva los trenes.",
+    tagline_en: "Run on the tracks and dodge the trains.",
+    icon: "🏃",
+    url: "https://poki.com/en/g/subway-surfers"
+  },
+  {
+    id: "slither",
+    name: "Slither.io",
+    name_en: "Slither.io",
+    tagline: "Serpiente multijugador — crece y gana.",
+    tagline_en: "Multiplayer snake — grow the biggest.",
+    icon: "🐍",
+    url: "https://slither.io"
+  },
+  {
+    id: "shellshockers",
+    name: "Shell Shockers",
+    name_en: "Shell Shockers",
+    tagline: "¡Huevos con pistolas! Shooter divertido.",
+    tagline_en: "Eggs with guns! A fun shooter.",
+    icon: "🥚",
+    url: "https://shellshock.io"
+  },
+  {
+    id: "tetrio",
+    name: "TETR.IO",
+    name_en: "TETR.IO",
+    tagline: "Tetris moderno online contra otros.",
+    tagline_en: "Modern Tetris online against others.",
+    icon: "🧩",
+    url: "https://tetr.io"
+  },
+  {
+    id: "moorhuhn",
+    name: "Moorhuhn",
+    name_en: "Moorhuhn",
+    tagline: "El clásico de cazar pollos (versión online).",
+    tagline_en: "The classic chicken-hunting game (online version).",
+    icon: "🐔",
+    url: "https://playgama.com/game/moorhuhn-x"
+  },
+  {
+    id: "agar",
+    name: "Agar.io",
+    name_en: "Agar.io",
+    tagline: "Come células, hazte enorme, no te comas.",
+    tagline_en: "Eat cells, grow huge, don't get eaten.",
+    icon: "🦠",
+    url: "https://agar.io"
+  },
+  {
+    id: "paperio2",
+    name: "Paper.io 2",
+    name_en: "Paper.io 2",
+    tagline: "Conquista todo el mapa con tu color.",
+    tagline_en: "Capture the whole map with your color.",
+    icon: "🎨",
+    url: "https://poki.com/en/g/paper-io-2"
+  },
+  {
+    id: "cookieclicker",
+    name: "Cookie Clicker",
+    name_en: "Cookie Clicker",
+    tagline: "¡Haz clic y consigue millones de galletas!",
+    tagline_en: "Click and make millions of cookies!",
+    icon: "🍪",
+    url: "https://orteil.dashnet.org/cookieclicker/"
+  },
+  {
+    id: "krunker",
+    name: "Krunker.io",
+    name_en: "Krunker.io",
+    tagline: "Shooter rápido de bloques multijugador.",
+    tagline_en: "Fast blocky multiplayer shooter.",
+    icon: "🔫",
+    url: "https://krunker.io"
+  },
+  {
+    id: "holeio",
+    name: "Hole.io",
+    name_en: "Hole.io",
+    tagline: "Un agujero que se traga toda la ciudad.",
+    tagline_en: "A hole that swallows the whole city.",
+    icon: "🕳️",
+    url: "https://poki.com/en/g/hole-io"
+  },
+  {
+    id: "1v1lol",
+    name: "1v1.LOL",
+    name_en: "1v1.LOL",
+    tagline: "Construye y dispara, estilo battle royale.",
+    tagline_en: "Build and shoot, battle-royale style.",
+    icon: "🏗️",
+    url: "https://1v1.lol"
+  },
+  {
+    id: "diep",
+    name: "Diep.io",
+    name_en: "Diep.io",
+    tagline: "Tanques que suben de nivel y disparan.",
+    tagline_en: "Tanks that level up and shoot.",
+    icon: "🔺",
+    url: "https://diep.io"
+  },
+  {
+    id: "pacman",
+    name: "Pac-Man",
+    name_en: "Pac-Man",
+    tagline: "El clásico Pac-Man de Google.",
+    tagline_en: "Google's classic Pac-Man.",
+    icon: "🟡",
+    url: "https://www.google.com/logos/2010/pacman10-i.html"
+  },
+  {
+    id: "templerun2",
+    name: "Temple Run 2",
+    name_en: "Temple Run 2",
+    tagline: "Corre y escapa del templo.",
+    tagline_en: "Run and escape the temple.",
+    icon: "🏃",
+    url: "https://poki.com/en/g/temple-run-2"
+  },
+  {
+    id: "motox3m",
+    name: "Moto X3M",
+    name_en: "Moto X3M",
+    tagline: "Moto de acrobacias con rampas locas.",
+    tagline_en: "Stunt bike with crazy ramps.",
+    icon: "🏍️",
+    url: "https://poki.com/en/g/moto-x3m"
+  },
+  {
+    id: "fireboywatergirl",
+    name: "Fireboy & Watergirl",
+    name_en: "Fireboy & Watergirl",
+    tagline: "2 jugadores: fuego y agua en el templo.",
+    tagline_en: "2 players: fire and water in the temple.",
+    icon: "🔥",
+    url: "https://www.coolmathgames.com/0-fireboy-and-watergirl-in-the-forest-temple"
+  },
+  {
+    id: "smashkarts",
+    name: "Smash Karts",
+    name_en: "Smash Karts",
+    tagline: "Karts con armas, batalla multijugador.",
+    tagline_en: "Karts with weapons, multiplayer battle.",
+    icon: "🏎️",
+    url: "https://smashkarts.io"
+  },
+  {
+    id: "zombsroyale",
+    name: "Zombs Royale",
+    name_en: "Zombs Royale",
+    tagline: "Battle royale 2D con 100 jugadores.",
+    tagline_en: "2D battle royale with 100 players.",
+    icon: "🪂",
+    url: "https://zombsroyale.io"
+  },
+  {
+    id: "bloxd",
+    name: "Bloxd.io",
+    name_en: "Bloxd.io",
+    tagline: "Bloques multijugador, muchos minijuegos.",
+    tagline_en: "Multiplayer blocks with lots of minigames.",
+    icon: "🟩",
+    url: "https://bloxd.io"
+  },
+  {
+    id: "skribbl",
+    name: "Skribbl.io",
+    name_en: "Skribbl.io",
+    tagline: "Dibuja y adivina con amigos.",
+    tagline_en: "Draw and guess with friends.",
+    icon: "✏️",
+    url: "https://skribbl.io"
+  },
+  {
+    id: "basketballstars",
+    name: "Basketball Stars",
+    name_en: "Basketball Stars",
+    tagline: "Baloncesto 1v1 rápido.",
+    tagline_en: "Fast 1v1 basketball.",
+    icon: "🏀",
+    url: "https://poki.com/en/g/basketball-stars"
+  },
+  {
+    id: "run3",
+    name: "Run 3",
+    name_en: "Run 3",
+    tagline: "Corre por el espacio sin caerte.",
+    tagline_en: "Run through space without falling.",
+    icon: "🌌",
+    url: "https://www.coolmathgames.com/0-run-3"
+  },
+  {
+    id: "vex7",
+    name: "Vex 7",
+    name_en: "Vex 7",
+    tagline: "Plataformas de parkour difíciles.",
+    tagline_en: "Tough parkour platforming.",
+    icon: "🏃",
+    url: "https://poki.com/en/g/vex-7"
+  },
+  {
+    id: "stickmanhook",
+    name: "Stickman Hook",
+    name_en: "Stickman Hook",
+    tagline: "Balancéate como Spider-Man.",
+    tagline_en: "Swing around like Spider-Man.",
+    icon: "🪝",
+    url: "https://poki.com/en/g/stickman-hook"
+  },
+  {
+    id: "ninjago",
+    name: "LEGO Ninjago: The Quest",
+    name_en: "LEGO Ninjago: The Quest",
+    tagline: "¡Salva los Reinos! Juego oficial de LEGO.",
+    tagline_en: "Save the Realms! Official LEGO game.",
+    icon: "🥷",
+    url: "https://kids.lego.com/en-us/games/ninjago-the-quest"
+  },
+  {
+    id: "narrowone",
+    name: "Narrow One",
+    name_en: "Narrow One",
+    tagline: "Arqueros capturan banderas en castillos.",
+    tagline_en: "Archers capture flags in castles.",
+    icon: "🏹",
+    url: "https://narrow.one"
+  },
+  {
+    id: "rooftopsnipers",
+    name: "Rooftop Snipers",
+    name_en: "Rooftop Snipers",
+    tagline: "2 jugadores: duelo loco en el tejado.",
+    tagline_en: "2 players: crazy rooftop duel.",
+    icon: "🔫",
+    url: "https://poki.com/en/g/rooftop-snipers"
+  },
+  {
+    id: "drifthunters",
+    name: "Drift Hunters",
+    name_en: "Drift Hunters",
+    tagline: "Derrapa con coches tuneados.",
+    tagline_en: "Drift with tuned cars.",
+    icon: "🏎️",
+    url: "https://poki.com/en/g/drift-hunters"
+  },
+  {
+    id: "madalin",
+    name: "Madalin Stunt Cars 2",
+    name_en: "Madalin Stunt Cars 2",
+    tagline: "Superautos y rampas en mundo abierto.",
+    tagline_en: "Supercars and ramps in an open world.",
+    icon: "🚗",
+    url: "https://poki.com/en/g/madalin-stunt-cars-2"
+  },
+  {
+    id: "retrobowl",
+    name: "Retro Bowl",
+    name_en: "Retro Bowl",
+    tagline: "Fútbol americano retro, dirige tu equipo.",
+    tagline_en: "Retro football, coach your team.",
+    icon: "🏈",
+    url: "https://poki.com/en/g/retro-bowl"
+  },
+  {
+    id: "gartic",
+    name: "Gartic.io",
+    name_en: "Gartic.io",
+    tagline: "Dibuja y adivina con mucha gente.",
+    tagline_en: "Draw and guess with lots of people.",
+    icon: "🖌️",
+    url: "https://gartic.io"
+  },
+  {
+    id: "wordle",
+    name: "Wordle",
+    name_en: "Wordle",
+    tagline: "Adivina la palabra en 6 intentos.",
+    tagline_en: "Guess the word in 6 tries.",
+    icon: "📝",
+    url: "https://www.nytimes.com/games/wordle/index.html"
+  },
+  {
+    id: "chess",
+    name: "Ajedrez (lichess)",
+    name_en: "Chess (lichess)",
+    tagline: "Ajedrez online gratis para todos.",
+    tagline_en: "Free online chess for everyone.",
+    icon: "♟️",
+    url: "https://lichess.org"
+  },
+  {
+    id: "spiderman",
+    name: "Spider-Man",
+    name_en: "Spider-Man",
+    tagline: "Balancéate por la ciudad como Spidey.",
+    tagline_en: "Swing across the city like Spidey.",
+    icon: "🕷️",
+    url: "https://www.crazygames.com/game/the-amazing-spider-man"
+  },
+  {
+    id: "bathero",
+    name: "Bat Hero",
+    name_en: "Bat Hero",
+    tagline: "Héroe murciélago que limpia la ciudad.",
+    tagline_en: "Bat hero who cleans up the city.",
+    icon: "🦇",
+    url: "https://www.crazygames.com/game/bat-hero-immortal-legend-crime-fighter"
+  },
+  {
+    id: "stumbleguys",
+    name: "Stumble Guys",
+    name_en: "Stumble Guys",
+    tagline: "Carrera loca de obstáculos multijugador.",
+    tagline_en: "Crazy multiplayer obstacle race.",
+    icon: "🏃",
+    url: "https://poki.com/en/g/stumble-guys"
+  },
+  {
+    id: "tunnelrush",
+    name: "Tunnel Rush",
+    name_en: "Tunnel Rush",
+    tagline: "Vuela por el túnel sin chocar.",
+    tagline_en: "Fly through the tunnel without crashing.",
+    icon: "🌀",
+    url: "https://poki.com/en/g/tunnel-rush"
+  },
+  {
+    id: "ovo",
+    name: "OvO",
+    name_en: "OvO",
+    tagline: "Parkour rápido de plataformas.",
+    tagline_en: "Fast parkour platforming.",
+    icon: "🤸",
+    url: "https://poki.com/en/g/ovo"
+  },
+  {
+    id: "slope",
+    name: "Slope",
+    name_en: "Slope",
+    tagline: "Bola rodando a toda velocidad.",
+    tagline_en: "A ball rolling at full speed.",
+    icon: "🎿",
+    url: "https://www.crazygames.com/game/slope"
+  },
+  {
+    id: "badicecream",
+    name: "Bad Ice Cream",
+    name_en: "Bad Ice Cream",
+    tagline: "Recoge fruta y congela enemigos (2 jug.).",
+    tagline_en: "Grab fruit and freeze enemies (2 players).",
+    icon: "🍦",
+    url: "https://poki.com/en/g/bad-ice-cream"
+  },
+  {
+    id: "getawayshootout",
+    name: "Getaway Shootout",
+    name_en: "Getaway Shootout",
+    tagline: "Carrera-pelea saltarina de 2 jugadores.",
+    tagline_en: "Jumpy 2-player race-fight.",
+    icon: "🔫",
+    url: "https://poki.com/en/g/getaway-shootout"
+  },
+  {
+    id: "basketrandom",
+    name: "Basket Random",
+    name_en: "Basket Random",
+    tagline: "Baloncesto loco e impredecible.",
+    tagline_en: "Crazy unpredictable basketball.",
+    icon: "🏀",
+    url: "https://poki.com/en/g/basket-random"
+  },
+  {
+    id: "soccerrandom",
+    name: "Soccer Random",
+    name_en: "Soccer Random",
+    tagline: "Fútbol loco de 2 jugadores.",
+    tagline_en: "Crazy 2-player soccer.",
+    icon: "⚽",
+    url: "https://poki.com/en/g/soccer-random"
+  },
+  {
+    id: "venge",
+    name: "Venge.io",
+    name_en: "Venge.io",
+    tagline: "Shooter FPS multijugador rápido.",
+    tagline_en: "Fast multiplayer FPS shooter.",
+    icon: "🎯",
+    url: "https://venge.io"
+  },
+  {
+    id: "cuttherope",
+    name: "Cut the Rope",
+    name_en: "Cut the Rope",
+    tagline: "Corta la cuerda y dale el caramelo a Om Nom.",
+    tagline_en: "Cut the rope and feed Om Nom the candy.",
+    icon: "🍬",
+    url: "https://cuttherope.net/"
+  },
+  {
+    id: "fnf",
+    name: "Friday Night Funkin'",
+    name_en: "Friday Night Funkin'",
+    tagline: "Batallas de ritmo y canciones.",
+    tagline_en: "Rhythm battles and songs.",
+    icon: "🎤",
+    url: "https://www.crazygames.com/game/friday-night-funkin"
+  },
+  {
+    id: "monkeymart",
+    name: "Monkey Mart",
+    name_en: "Monkey Mart",
+    tagline: "Mono que lleva su propio supermercado.",
+    tagline_en: "A monkey running its own supermarket.",
+    icon: "🐒",
+    url: "https://poki.com/en/g/monkey-mart"
+  },
+  {
+    id: "drivemad",
+    name: "Drive Mad",
+    name_en: "Drive Mad",
+    tagline: "Conduce por pistas imposibles.",
+    tagline_en: "Drive across impossible tracks.",
+    icon: "🚗",
+    url: "https://poki.com/en/g/drive-mad"
+  },
+  {
+    id: "crossyroad",
+    name: "Crossy Road",
+    name_en: "Crossy Road",
+    tagline: "Cruza calles y ríos sin chocar.",
+    tagline_en: "Cross roads and rivers without crashing.",
+    icon: "🐔",
+    url: "https://poki.com/en/g/crossy-road"
+  },
+  {
+    id: "hillclimb",
+    name: "Hill Climb Racing",
+    name_en: "Hill Climb Racing",
+    tagline: "Sube colinas sin volcar el coche.",
+    tagline_en: "Climb hills without flipping the car.",
+    icon: "🏔️",
+    url: "https://poki.com/en/g/hill-climb-racing"
+  },
+  {
+    id: "worldshardest",
+    name: "World's Hardest Game",
+    name_en: "World's Hardest Game",
+    tagline: "El juego más difícil del mundo.",
+    tagline_en: "The hardest game in the world.",
+    icon: "😤",
+    url: "https://www.coolmathgames.com/0-worlds-hardest-game"
+  },
+  {
+    id: "snakeio",
+    name: "Snake.io",
+    name_en: "Snake.io",
+    tagline: "Serpiente multijugador moderna.",
+    tagline_en: "Modern multiplayer snake.",
+    icon: "🐍",
+    url: "https://snake.io"
+  },
+  {
+    id: "buildroyale",
+    name: "BuildRoyale.io",
+    name_en: "BuildRoyale.io",
+    tagline: "Battle royale con construcción.",
+    tagline_en: "Battle royale with building.",
+    icon: "🏗️",
+    url: "https://buildroyale.io"
+  },
+  {
+    id: "rocketsoccer",
+    name: "Rocket Soccer Derby",
+    name_en: "Rocket Soccer Derby",
+    tagline: "Coches que juegan al fútbol.",
+    tagline_en: "Cars that play soccer.",
+    icon: "🚀",
+    url: "https://poki.com/en/g/rocket-soccer-derby"
+  },
+  {
+    id: "sandspiel",
+    name: "Sandspiel",
+    name_en: "Sandspiel",
+    tagline: "Mezcla arena, agua y fuego (física).",
+    tagline_en: "Mix sand, water and fire (physics).",
+    icon: "🏖️",
+    url: "https://sandspiel.club"
+  },
+  {
+    id: "wormate",
+    name: "Wormate.io",
+    name_en: "Wormate.io",
+    tagline: "Gusano que come dulces y crece.",
+    tagline_en: "A worm that eats sweets and grows.",
+    icon: "🐛",
+    url: "https://wormate.io"
+  },
+  {
+    id: "moomoo",
+    name: "MooMoo.io",
+    name_en: "MooMoo.io",
+    tagline: "Recoge recursos y defiende tu base.",
+    tagline_en: "Gather resources and defend your base.",
+    icon: "🪵",
+    url: "https://moomoo.io"
+  },
+  {
+    id: "zombsio",
+    name: "Zombs.io",
+    name_en: "Zombs.io",
+    tagline: "Construye torres y sobrevive a zombis.",
+    tagline_en: "Build towers and survive zombies.",
+    icon: "🧟",
+    url: "https://zombs.io"
+  },
+  {
+    id: "mope",
+    name: "Mope.io",
+    name_en: "Mope.io",
+    tagline: "Empieza pequeño, llega a dragón.",
+    tagline_en: "Start small, become a dragon.",
+    icon: "🦁",
+    url: "https://mope.io"
+  },
+  {
+    id: "yohoho",
+    name: "Yohoho.io",
+    name_en: "Yohoho.io",
+    tagline: "Piratas que luchan por ser el más grande.",
+    tagline_en: "Pirates fighting to be the biggest.",
+    icon: "🏴‍☠️",
+    url: "https://yohoho.io"
+  },
+  {
+    id: "littlebigsnake",
+    name: "Little Big Snake",
+    name_en: "Little Big Snake",
+    tagline: "Serpiente bonita, crece y vuela.",
+    tagline_en: "A cute snake that grows and flies.",
+    icon: "🐍",
+    url: "https://littlebigsnake.com"
+  },
+  {
+    id: "hexanaut",
+    name: "Hexanaut.io",
+    name_en: "Hexanaut.io",
+    tagline: "Conquista hexágonos del mapa.",
+    tagline_en: "Capture hexagons on the map.",
+    icon: "⬡",
+    url: "https://hexanaut.io"
+  },
+  {
+    id: "taming",
+    name: "Taming.io",
+    name_en: "Taming.io",
+    tagline: "Doma mascotas y sobrevive.",
+    tagline_en: "Tame pets and survive.",
+    icon: "🏹",
+    url: "https://taming.io"
+  },
+  {
+    id: "starblast",
+    name: "Starblast.io",
+    name_en: "Starblast.io",
+    tagline: "Naves espaciales que suben de nivel.",
+    tagline_en: "Spaceships that level up.",
+    icon: "🚀",
+    url: "https://starblast.io"
+  },
+  {
+    id: "helixjump",
+    name: "Helix Jump",
+    name_en: "Helix Jump",
+    tagline: "Bola que cae por la torre espiral.",
+    tagline_en: "A ball falling down the spiral tower.",
+    icon: "🌀",
+    url: "https://poki.com/en/g/helix-jump"
+  },
+  {
+    id: "8ball",
+    name: "8 Ball Pool",
+    name_en: "8 Ball Pool",
+    tagline: "Billar clásico de 8 bolas.",
+    tagline_en: "Classic 8-ball billiards.",
+    icon: "🎱",
+    url: "https://poki.com/en/g/8-ball-billiards-classic"
+  },
+  {
+    id: "driftboss",
+    name: "Drift Boss",
+    name_en: "Drift Boss",
+    tagline: "Derrapa en las curvas, no te caigas.",
+    tagline_en: "Drift the corners, don't fall off.",
+    icon: "🚗",
+    url: "https://poki.com/en/g/drift-boss"
+  },
+  {
+    id: "timeshooter3",
+    name: "Time Shooter 3",
+    name_en: "Time Shooter 3",
+    tagline: "El tiempo solo avanza cuando te mueves.",
+    tagline_en: "Time only moves when you move.",
+    icon: "🔫",
+    url: "https://poki.com/en/g/time-shooter-3-swat"
+  },
+  {
+    id: "cine",
+    name: "Cine KMM",
+    name_en: "Cine KMM",
+    tagline: "Pelis gratis con subtítulos en cualquier idioma.",
+    tagline_en: "Free films with subtitles in any language.",
+    icon: "🎬",
+    url: "cine/"
+  },
+
+];
+
+/* ---------- i18n ---------- */
+const I18N = {
+  es: { sub:"Solo las apps que yo elijo", made:"Hecho por Kamyar (KMM)", other:"Mi arcade grande →",
+        emptyTitle:"Todavía no hay apps", emptyBody:"Este arcade está vacío. Dile a Kamyar qué app quiere añadir y aparecerá aquí.", play:"Abrir ▸" },
+  en: { sub:"Only the apps I choose", made:"Made by Kamyar (KMM)", other:"My big arcade →",
+        emptyTitle:"No apps yet", emptyBody:"This arcade is empty. Tell Kamyar which app to add and it will show up here.", play:"Open ▸" }
+};
+let lang = (localStorage.getItem('miarcade_lang')) || (navigator.language||'es').slice(0,2);
+if(lang!=='en') lang='es';
+
+function t(k){ return I18N[lang][k]; }
+
+function render(){
+  const app = document.getElementById('app');
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('.lang button').forEach(b=> b.classList.toggle('on', b.dataset.lang===lang));
+
+  if(APPS.length === 0){
+    app.innerHTML = `
+      <div class="empty">
+        <div class="big">🕹️</div>
+        <h2>${t('emptyTitle')}</h2>
+        <p>${t('emptyBody')}</p>
+      </div>`;
+    return;
+  }
+
+  app.innerHTML = `<div class="grid">` + APPS.map(a=>{
+    const name = (lang==='en' && a.name_en) ? a.name_en : a.name;
+    const tag  = (lang==='en' && a.tagline_en) ? a.tagline_en : (a.tagline||'');
+    return `
+      <a class="tile" href="${a.url}" ${a.url && a.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>
+        <div class="glow"></div>
+        <div class="ic">${a.icon||'🎮'}</div>
+        <h3>${name}</h3>
+        ${tag ? `<p>${tag}</p>` : ''}
+        <span class="play">${t('play')}</span>
+      </a>`;
+  }).join('') + `</div>`;
+}
+
+document.querySelectorAll('.lang button').forEach(b=>{
+  b.addEventListener('click', ()=>{ lang=b.dataset.lang; localStorage.setItem('miarcade_lang',lang); render(); });
+});
+
+render();
+
+/* ---------- starfield (subtle, different vibe) ---------- */
+(function(){
+  const c=document.querySelector('.stars'), x=c.getContext('2d');
+  let w,h,stars;
+  function init(){ w=c.width=innerWidth; h=c.height=innerHeight;
+    stars=Array.from({length:90},()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random()*2+.3})); }
+  function loop(){ x.clearRect(0,0,w,h);
+    for(const s of stars){ s.y+=s.z*.25; if(s.y>h)s.y=0;
+      x.fillStyle=`rgba(180,210,255,${.15+s.z*.25})`; x.fillRect(s.x,s.y,s.z,s.z); }
+    requestAnimationFrame(loop); }
+  addEventListener('resize',init); init(); loop();
+})();
+
+/* ======================= CHAT ENGINE ======================= */
+(function(){
+  const BROKER = 'wss://broker.emqx.io:8084/mqtt';
+  const BASE = 'kmm-miarcade';
+  const CHANNELS = [
+    {id:'general', label:'🎮 General'},
+    {id:'juegos',  label:'🕹️ Juegos'},
+    {id:'memes',   label:'😂 Memes'},
+    {id:'ayuda',   label:'🆘 Ayuda'}
+  ];
+  const AVATARS = ['🐱','🐶','🦊','🐸','🐼','🦁','🐵','🐲','👾','🤖','🦄','🐧','🐢','⭐','🔥','🍕'];
+  const QUICK = ['😂','😎','🔥','👍','❤️','🎮','😮','😢','🏆','👾'];
+  // Best-effort bad-word filter (ES + EN). Masked, not perfect.
+  const BAD = ['idiota','estupido','estúpido','tonto','imbecil','imbécil','puta','puto','mierda','cabron','cabrón','gilipollas','coño','joder','maricon','maricón','pendejo','verga','fuck','shit','bitch','asshole','dick','bastard','crap','slut','nigger','faggot'];
+  const badRe = new RegExp('\\b('+BAD.join('|')+')\\b','gi');
+  function clean(s){ return s.replace(badRe, m=>'*'.repeat(m.length)); }
+
+  const myId = 'u'+Math.random().toString(36).slice(2,10);
+  let name = localStorage.getItem('miarcade_name') || '';
+  let av = localStorage.getItem('miarcade_av') || AVATARS[Math.floor(Math.random()*AVATARS.length)];
+  let ch = 'general';
+  let client=null, lastSent=0, lastTyping=0;
+  const peers = new Map();        // id -> {name,av,ch,ts}
+  const typingPeers = new Map();  // id -> {name,ts}
+
+  const $ = s=>document.querySelector(s);
+  const fab=$('#chatFab'), panel=$('#chatPanel'), msgsEl=$('#chatMsgs');
+  const foot=$('#chatFoot'), input=$('#chatInput'), welcome=$('#welcome'),
+        nameInput=$('#nameInput'), avPick=$('#avPick'), typingEl=$('#typing'),
+        emojisEl=$('#emojis'), onlineList=$('#onlineList');
+
+  // build channel chips
+  const chBox=$('#channels');
+  CHANNELS.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='ch-chip'+(c.id===ch?' on':''); b.textContent=c.label; b.dataset.ch=c.id;
+    b.onclick=()=>switchChannel(c.id);
+    chBox.appendChild(b);
+  });
+  // build emoji bar
+  QUICK.forEach(e=>{ const b=document.createElement('button'); b.textContent=e;
+    b.onclick=()=>{ input.value+=e; input.focus(); }; emojisEl.appendChild(b); });
+  // build avatar picker
+  AVATARS.forEach(a=>{ const b=document.createElement('button'); b.textContent=a;
+    b.className=(a===av?'on':''); b.onclick=()=>{ av=a;
+      avPick.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); };
+    avPick.appendChild(b); });
+
+  function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+  function addMsg(m, kind){
+    const row=document.createElement('div');
+    row.className='msg'+(kind==='sys'?' sys':(m.id===myId?' me':''));
+    if(kind!=='sys'){
+      const a=document.createElement('div'); a.className='avatar'; a.textContent=m.av||'🙂';
+      row.appendChild(a);
+    }
+    const body=document.createElement('div'); body.className='body';
+    if(kind!=='sys'){
+      const who=document.createElement('div'); who.className='who'; who.textContent=m.name||'?'; body.appendChild(who);
+    }
+    const bub=document.createElement('div'); bub.className='bubble';
+    bub.textContent = kind==='sys' ? m.text : clean(String(m.text||''));
+    body.appendChild(bub); row.appendChild(body);
+    msgsEl.appendChild(row);
+    while(msgsEl.children.length>120) msgsEl.removeChild(msgsEl.firstChild);
+    msgsEl.scrollTop=msgsEl.scrollHeight;
+  }
+
+  function topic(){ return BASE+'/chat/v2/'+ch; }
+  const PRES = BASE+'/presence/v2';
+
+  function switchChannel(id){
+    if(id===ch) return;
+    if(client&&client.connected){ try{client.unsubscribe(topic());}catch(e){} }
+    ch=id;
+    chBox.querySelectorAll('.ch-chip').forEach(b=>b.classList.toggle('on',b.dataset.ch===id));
+    msgsEl.innerHTML='';
+    addMsg({text:'— Canal '+CHANNELS.find(c=>c.id===id).label+' —'},'sys');
+    if(client&&client.connected){ try{client.subscribe(topic());}catch(e){} }
+    sendPresence();
+  }
+
+  function sendPresence(){
+    if(!client||!client.connected||!name) return;
+    try{ client.publish(PRES, JSON.stringify({id:myId,name,av,ch,ts:Date.now()})); }catch(e){}
+  }
+  function pruneAndRender(){
+    const now=Date.now();
+    for(const [k,v] of peers) if(now-v.ts>25000) peers.delete(k);
+    for(const [k,v] of typingPeers) if(now-v.ts>3500) typingPeers.delete(k);
+    peers.set(myId,{name,av,ch,ts:now});
+    const n=peers.size;
+    $('#onlineCount').textContent=n;
+    $('#fabCount').textContent='('+n+')';
+    // online list
+    onlineList.innerHTML='<h5>En línea · '+n+'</h5>';
+    [...peers.values()].sort((a,b)=>a.name<b.name?-1:1).forEach(p=>{
+      const it=document.createElement('div'); it.className='online-item';
+      const a=document.createElement('div'); a.className='avatar'; a.textContent=p.av||'🙂';
+      const nm=document.createElement('span'); nm.textContent=(p.id===myId?(p.name+' (tú)'):p.name);
+      const d=document.createElement('span'); d.className='pres';
+      it.append(a,nm,d); onlineList.appendChild(it);
+    });
+    // typing indicator (others in my channel)
+    const names=[...typingPeers.values()].filter(t=>t.id!==myId).map(t=>t.name);
+    typingEl.textContent = names.length ? (names.slice(0,2).join(', ')+(names.length>2?' y más':'')+' escribiendo…') : '';
+  }
+  setInterval(()=>{ sendPresence(); pruneAndRender(); }, 8000);
+
+  function connect(){
+    if(client || !window.mqtt) { if(!window.mqtt) addMsg({text:'Chat no disponible ahora mismo.'},'sys'); return; }
+    try{
+      client = window.mqtt.connect(BROKER,{clientId:'kmm-mc-'+myId,keepalive:25,reconnectPeriod:3000,clean:true});
+    }catch(e){ addMsg({text:'No se pudo conectar al chat.'},'sys'); return; }
+    client.on('connect',()=>{
+      try{ client.subscribe(topic()); client.subscribe(PRES); }catch(e){}
+      addMsg({text:'Conectado. ¡Di hola! 👋'},'sys');
+      sendPresence();
+    });
+    client.on('message',(t,payload)=>{
+      let d; try{ d=JSON.parse(new TextDecoder().decode(payload)); }catch(e){ return; }
+      if(t===PRES){
+        if(d && d.id && d.id!==myId){ peers.set(d.id,{id:d.id,name:String(d.name||'?').slice(0,16),av:d.av,ch:d.ch,ts:Date.now()}); }
+        return;
+      }
+      if(t===topic() && d){
+        if(d.t==='typing'){ if(d.id!==myId) typingPeers.set(d.id,{id:d.id,name:String(d.name||'?').slice(0,16),ts:Date.now()}); pruneAndRender(); return; }
+        if(d.t==='msg'){ d.id!==myId && addMsg(d); }
+      }
+    });
+    client.on('error',()=>{});
+  }
+
+  function send(){
+    const txt=input.value.trim(); if(!txt) return;
+    const now=Date.now();
+    if(now-lastSent<1200){ return; }   // simple rate limit
+    lastSent=now;
+    const m={t:'msg',id:myId,name,av,text:txt.slice(0,300),ts:now};
+    addMsg(m);                          // show mine immediately
+    try{ client&&client.connected&&client.publish(topic(),JSON.stringify(m)); }catch(e){}
+    input.value='';
+  }
+  function notifyTyping(){
+    const now=Date.now(); if(now-lastTyping<2000) return; lastTyping=now;
+    try{ client&&client.connected&&client.publish(topic(),JSON.stringify({t:'typing',id:myId,name})); }catch(e){}
+  }
+
+  // Saves your name ONCE on this device (localStorage). Never asked again.
+  function enter(){
+    const v=(nameInput.value||'').trim().replace(/[<>]/g,'').slice(0,16);
+    name = v || ('Jugador'+Math.floor(Math.random()*1000));
+    localStorage.setItem('miarcade_name',name);
+    localStorage.setItem('miarcade_av',av);
+    welcome.classList.remove('open');
+  }
+
+  // wire up
+  fab.onclick=()=>{
+    panel.classList.add('open'); fab.style.display='none';
+    if(!client) connect();          // connect on first open
+    input.focus();
+  };
+  $('#chatClose').onclick=()=>{ panel.classList.remove('open'); fab.style.display='flex'; };
+  $('#onlineBtn').onclick=()=>onlineList.classList.toggle('open');
+  $('#nameSave').onclick=enter;
+  nameInput.addEventListener('keydown',e=>{ if(e.key==='Enter') enter(); });
+  $('#chatSend').onclick=send;
+  input.addEventListener('keydown',e=>{ if(e.key==='Enter'){ send(); } else { notifyTyping(); } });
+
+  // First visit on this device → ask the name once. Already saved → skip forever.
+  if(!name){ welcome.classList.add('open'); setTimeout(()=>nameInput.focus(),200); }
+
+  pruneAndRender();
+})();
+</script>
+</body>
+</html>
