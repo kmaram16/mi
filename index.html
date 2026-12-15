@@ -736,12 +736,12 @@ const APPS = [
   },
   {
     id: "chess",
-    name: "Ajedrez (lichess)",
-    name_en: "Chess (lichess)",
-    tagline: "Ajedrez online gratis (se abre en su web).",
-    tagline_en: "Free online chess (opens in its site).",
+    name: "Ajedrez",
+    name_en: "Chess",
+    tagline: "Juega al ajedrez contra la máquina.",
+    tagline_en: "Play chess against the computer.",
     icon: "♟️",
-    url: "https://lichess.org"
+    url: "https://playpager.com/embed/chess/index.html"
   },
   {
     id: "cine",
@@ -811,7 +811,7 @@ render();
   const note=document.getElementById('pbNote');
   let curUrl='';
   // Hosts that refuse to run inside another page → show the "open" option at once.
-  const BLOCKED=['poki.com','crazygames.com','coolmathgames.com','nytimes.com','lichess.org'];
+  const BLOCKED=['poki.com','crazygames.com','coolmathgames.com','nytimes.com'];
   function hostBlocked(u){ try{ return BLOCKED.some(b=>new URL(u).hostname.endsWith(b)); }catch(e){ return false; } }
 
   function openGame(url,name){
