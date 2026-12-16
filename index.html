@@ -239,6 +239,45 @@
     font-weight:800;font-size:16px;color:#06060f;font-family:'Orbitron',sans-serif;letter-spacing:.5px;
     background:linear-gradient(135deg,var(--neon1),var(--neon2))}
   .welcome .tip{font-size:11px;color:#ffd36b;margin-top:12px}
+
+  /* add-your-game */
+  .head-actions{display:flex;align-items:center;gap:10px}
+  .add-btn{border:0;cursor:pointer;font-family:inherit;font-weight:800;color:#06060f;font-size:13px;
+    padding:9px 14px;border-radius:999px;background:linear-gradient(135deg,var(--neon2),var(--neon3));
+    box-shadow:0 6px 18px rgba(255,43,214,.35)}
+  .badge-comm{position:absolute;top:10px;right:10px;z-index:2;font-size:10px;font-weight:700;
+    background:rgba(255,43,214,.25);border:1px solid rgba(255,43,214,.4);color:#ffd4f3;
+    padding:2px 7px;border-radius:999px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* modal shared */
+  .modal{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:18px;
+    background:rgba(4,4,12,.86);backdrop-filter:blur(6px)}
+  .modal.open{display:flex}
+  .modal .card{width:min(460px,100%);max-height:90vh;overflow-y:auto;background:linear-gradient(160deg,#12132c,#0a0b1c);
+    border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .modal h2{font-family:'Orbitron',sans-serif;font-size:20px;margin-bottom:4px;text-align:center}
+  .modal .muted{color:var(--muted);font-size:13px;text-align:center;margin-bottom:14px;line-height:1.5}
+  .modal .label{font-size:12px;color:var(--muted);font-weight:700;margin:12px 2px 6px;text-transform:uppercase;letter-spacing:.5px}
+  .modal input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    border-radius:12px;color:var(--text);padding:12px 14px;font-family:inherit;font-size:15px;outline:none}
+  .modal input:focus{border-color:var(--neon1)}
+  .modal .row2{display:flex;gap:10px}
+  .modal .go{width:100%;margin-top:16px;border:0;cursor:pointer;border-radius:13px;padding:13px;font-weight:800;
+    font-size:15px;color:#06060f;font-family:'Orbitron',sans-serif;background:linear-gradient(135deg,var(--neon1),var(--neon2))}
+  .modal .ghost{background:transparent;border:0;color:var(--muted);cursor:pointer;font-family:inherit;font-size:13px;margin-top:12px;width:100%;text-decoration:underline}
+  .modal .msg{margin-top:12px;text-align:center;font-size:13px;font-weight:700}
+  .modal .msg.ok{color:#19f07a}.modal .msg.err{color:#ff7a7a}
+  .modal .close-x{float:right;background:transparent;border:0;color:var(--muted);font-size:20px;cursor:pointer}
+  /* review list */
+  .rev-item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+    border-radius:13px;padding:10px;margin-top:8px}
+  .rev-item .ic{font-size:24px}
+  .rev-item .info{flex:1;min-width:0}
+  .rev-item .info b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rev-item .info small{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .rev-item button{border:0;cursor:pointer;border-radius:9px;padding:7px 10px;font-weight:700;font-size:12px;font-family:inherit}
+  .rev-item .ok{background:#19f07a;color:#063}
+  .rev-item .no{background:rgba(255,255,255,.1);color:var(--text)}
+  .rev-empty{color:var(--muted);text-align:center;font-size:13px;padding:14px}
 </style>
 </head>
 <body>
@@ -252,9 +291,12 @@
         <div class="sub" data-i18n="sub">Solo las apps que yo elijo</div>
       </div>
     </div>
-    <div class="lang">
-      <button data-lang="es" class="on">ES</button>
-      <button data-lang="en">EN</button>
+    <div class="head-actions">
+      <button class="add-btn" id="addBtn">➕ <span data-i18n="addGame">Añade tu juego</span></button>
+      <div class="lang">
+        <button data-lang="es" class="on">ES</button>
+        <button data-lang="en">EN</button>
+      </div>
     </div>
   </header>
 
@@ -322,6 +364,52 @@
     <div class="av-grid" id="avPick"></div>
     <button class="go" id="nameSave">¡Entrar! ▸</button>
     <div class="tip">⚠️ Usa un apodo, no tu nombre real. No compartas datos personales.</div>
+  </div>
+</div>
+
+<!-- ===================== ADD YOUR GAME ===================== -->
+<div class="modal" id="addModal">
+  <div class="card">
+    <button class="close-x" id="addClose">✕</button>
+    <h2>➕ Añade tu juego</h2>
+    <p class="muted">Propón un juego. Kamyar lo revisa y, si lo aprueba, aparece para todos.</p>
+    <div class="label">Nombre del juego</div>
+    <input id="agName" maxlength="30" placeholder="Ej: Mi Juego Genial" autocomplete="off" />
+    <div class="label">Enlace (link) del juego</div>
+    <input id="agUrl" maxlength="300" placeholder="https://..." autocomplete="off" />
+    <div class="row2">
+      <div style="width:90px">
+        <div class="label">Emoji</div>
+        <input id="agIcon" maxlength="4" placeholder="🎮" />
+      </div>
+      <div style="flex:1">
+        <div class="label">Tu apodo</div>
+        <input id="agBy" maxlength="16" placeholder="Tu apodo" autocomplete="off" />
+      </div>
+    </div>
+    <button class="go" id="agSend">Enviar para aprobación ▸</button>
+    <div class="msg" id="agMsg"></div>
+    <button class="ghost" id="agOwner">🔑 Soy Kamyar (revisar juegos)</button>
+  </div>
+</div>
+
+<!-- ===================== OWNER REVIEW ===================== -->
+<div class="modal" id="revModal">
+  <div class="card">
+    <button class="close-x" id="revClose">✕</button>
+    <h2>🔑 Revisar juegos</h2>
+    <div id="revLock">
+      <p class="muted">Escribe tu código de dueño para aprobar o quitar juegos.</p>
+      <input id="revCode" type="password" placeholder="Código secreto" autocomplete="off" />
+      <button class="go" id="revUnlock">Entrar ▸</button>
+      <div class="msg" id="revMsg"></div>
+    </div>
+    <div id="revPanel" style="display:none">
+      <div class="label">⏳ Esperando aprobación</div>
+      <div id="revPending"></div>
+      <div class="label" style="margin-top:16px">✅ Juegos de la comunidad (en vivo)</div>
+      <div id="revApproved"></div>
+    </div>
   </div>
 </div>
 
@@ -758,9 +846,9 @@ const APPS = [
 /* ---------- i18n ---------- */
 const I18N = {
   es: { sub:"Solo las apps que yo elijo", made:"Hecho por Kamyar (KMM)", other:"Mi arcade grande →",
-        emptyTitle:"Todavía no hay apps", emptyBody:"Este arcade está vacío. Dile a Kamyar qué app quiere añadir y aparecerá aquí.", play:"Abrir ▸" },
+        emptyTitle:"Todavía no hay apps", emptyBody:"Este arcade está vacío. Dile a Kamyar qué app quiere añadir y aparecerá aquí.", play:"Abrir ▸", addGame:"Añade tu juego" },
   en: { sub:"Only the apps I choose", made:"Made by Kamyar (KMM)", other:"My big arcade →",
-        emptyTitle:"No apps yet", emptyBody:"This arcade is empty. Tell Kamyar which app to add and it will show up here.", play:"Open ▸" }
+        emptyTitle:"No apps yet", emptyBody:"This arcade is empty. Tell Kamyar which app to add and it will show up here.", play:"Open ▸", addGame:"Add your game" }
 };
 let lang = (localStorage.getItem('miarcade_lang')) || (navigator.language||'es').slice(0,2);
 if(lang!=='en') lang='es';
@@ -773,7 +861,8 @@ function render(){
   document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('.lang button').forEach(b=> b.classList.toggle('on', b.dataset.lang===lang));
 
-  if(APPS.length === 0){
+  const list = APPS.concat(window.__community || []);
+  if(list.length === 0){
     app.innerHTML = `
       <div class="empty">
         <div class="big">🕹️</div>
@@ -783,15 +872,17 @@ function render(){
     return;
   }
 
-  app.innerHTML = `<div class="grid">` + APPS.map(a=>{
+  const escAttr = s => String(s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  app.innerHTML = `<div class="grid">` + list.map(a=>{
     const name = (lang==='en' && a.name_en) ? a.name_en : a.name;
     const tag  = (lang==='en' && a.tagline_en) ? a.tagline_en : (a.tagline||'');
     return `
-      <a class="tile" href="${a.url}" data-url="${a.url}" data-name="${name}">
+      <a class="tile" href="${escAttr(a.url)}" data-url="${escAttr(a.url)}" data-name="${escAttr(name)}">
+        ${a.community ? `<span class="badge-comm" title="Añadido por la comunidad">👥 ${escAttr(a.by||'')}</span>` : ''}
         <div class="glow"></div>
-        <div class="ic">${a.icon||'🎮'}</div>
-        <h3>${name}</h3>
-        ${tag ? `<p>${tag}</p>` : ''}
+        <div class="ic">${escAttr(a.icon||'🎮')}</div>
+        <h3>${escAttr(name)}</h3>
+        ${tag ? `<p>${escAttr(tag)}</p>` : ''}
         <span class="play">${t('play')}</span>
       </a>`;
   }).join('') + `</div>`;
@@ -801,6 +892,8 @@ document.querySelectorAll('.lang button').forEach(b=>{
   b.addEventListener('click', ()=>{ lang=b.dataset.lang; localStorage.setItem('miarcade_lang',lang); render(); });
 });
 
+if(!window.__community) window.__community = [];
+window.MIArender = render;
 render();
 
 /* ---------- In-arcade game player (stay inside Mi Arcade) ---------- */
@@ -1039,6 +1132,110 @@ render();
   if(!name){ welcome.classList.add('open'); setTimeout(()=>nameInput.focus(),200); }
 
   pruneAndRender();
+})();
+
+/* ================= ADD YOUR GAME (community, owner-approved) ================= */
+(function(){
+  const BROKER='wss://broker.emqx.io:8084/mqtt';
+  const PEND='kmm-miarcade/submit/v1/';
+  const APPR='kmm-miarcade/approved/v1/';
+  // SHA-256 of the owner code (default: "kamyar-jefe"). Only Kamyar knows the word.
+  const OWNER_HASH='57f7f3ecc07563b8cd15d265e86d2a78ed1046d7950548e1ece352fab5c793ad';
+  const BAD=/\b(idiota|estupido|estúpido|puta|puto|mierda|cabron|cabrón|coño|joder|maricón|pendejo|fuck|shit|bitch|asshole|dick|nigger|faggot)\b/gi;
+  const clean=s=>String(s||'').replace(BAD,m=>'*'.repeat(m.length));
+  const safeUrl=u=>{ try{ const x=new URL(u); return (x.protocol==='https:'||x.protocol==='http:')?x.href:''; }catch(e){ return ''; } };
+
+  const pending={}, approved={};
+  let client=null, unlocked=false;
+  const $=s=>document.querySelector(s);
+
+  function connect(){
+    if(client || !window.mqtt) return;
+    try{ client=window.mqtt.connect(BROKER,{clientId:'kmm-add-'+Math.random().toString(36).slice(2,9),keepalive:25,reconnectPeriod:4000,clean:true}); }
+    catch(e){ return; }
+    client.on('connect',()=>{ try{ client.subscribe(PEND+'#'); client.subscribe(APPR+'#'); }catch(e){} });
+    client.on('message',(t,payload)=>{
+      const raw=new TextDecoder().decode(payload);
+      if(t.indexOf(PEND)===0){ const id=t.slice(PEND.length);
+        if(!raw){ delete pending[id]; } else { try{ pending[id]=JSON.parse(raw); }catch(e){} }
+        if(unlocked) renderPending();
+      } else if(t.indexOf(APPR)===0){ const id=t.slice(APPR.length);
+        if(!raw){ delete approved[id]; } else { try{ approved[id]=JSON.parse(raw); }catch(e){} }
+        refreshCommunity(); if(unlocked) renderApproved();
+      }
+    });
+    client.on('error',()=>{});
+  }
+  function pub(topic,obj){ try{ client&&client.connected&&client.publish(topic, obj===null?'':JSON.stringify(obj), {qos:1,retain:true}); }catch(e){} }
+
+  function refreshCommunity(){
+    const arr=Object.keys(approved).map(id=>{ const g=approved[id]; return {
+      id:'c_'+id, name:clean(g.name), name_en:clean(g.name), tagline:'', icon:(g.icon||'🎮'),
+      url:g.url, by:clean(g.by||''), community:true }; }).slice(0,60);
+    window.__community=arr;
+    if(window.MIArender) window.MIArender();
+  }
+
+  // ---- Add form ----
+  const addModal=$('#addModal');
+  $('#addBtn').onclick=()=>{ $('#agBy').value=localStorage.getItem('miarcade_name')||''; $('#agMsg').textContent=''; addModal.classList.add('open'); connect(); };
+  $('#addClose').onclick=()=>addModal.classList.remove('open');
+  $('#agSend').onclick=()=>{
+    const name=($('#agName').value||'').trim().replace(/[<>]/g,'').slice(0,30);
+    const url=safeUrl(($('#agUrl').value||'').trim());
+    const icon=($('#agIcon').value||'🎮').trim().slice(0,4)||'🎮';
+    const by=($('#agBy').value||'').trim().replace(/[<>]/g,'').slice(0,16)||'anónimo';
+    const msg=$('#agMsg');
+    if(!name){ msg.className='msg err'; msg.textContent='Escribe el nombre del juego.'; return; }
+    if(!url){ msg.className='msg err'; msg.textContent='El enlace debe empezar por http:// o https://'; return; }
+    const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    pub(PEND+id,{name,url,icon,by,ts:Date.now()});
+    msg.className='msg ok'; msg.textContent='¡Enviado! Kamyar lo revisará. 🎉';
+    $('#agName').value=''; $('#agUrl').value=''; $('#agIcon').value='';
+  };
+
+  // ---- Owner review ----
+  const revModal=$('#revModal');
+  $('#agOwner').onclick=()=>{ addModal.classList.remove('open'); revModal.classList.add('open'); connect(); };
+  $('#revClose').onclick=()=>revModal.classList.remove('open');
+  async function sha256(s){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  $('#revUnlock').onclick=async()=>{
+    const code=$('#revCode').value||''; const msg=$('#revMsg');
+    try{ const h=await sha256(code);
+      if(h===OWNER_HASH){ unlocked=true; $('#revLock').style.display='none'; $('#revPanel').style.display='block'; renderPending(); renderApproved(); }
+      else { msg.className='msg err'; msg.textContent='Código incorrecto.'; }
+    }catch(e){ msg.className='msg err'; msg.textContent='Error.'; }
+  };
+  function item(g,kind,id){
+    const d=document.createElement('div'); d.className='rev-item';
+    const ic=document.createElement('div'); ic.className='ic'; ic.textContent=g.icon||'🎮';
+    const info=document.createElement('div'); info.className='info';
+    const b=document.createElement('b'); b.textContent=clean(g.name);
+    const s=document.createElement('small'); s.textContent=(g.url||'')+' · '+clean(g.by||'');
+    info.append(b,s);
+    d.append(ic,info);
+    if(kind==='pending'){
+      const ok=document.createElement('button'); ok.className='ok'; ok.textContent='✓ Aprobar';
+      ok.onclick=()=>{ pub(APPR+id,{name:g.name,url:g.url,icon:g.icon,by:g.by,ts:Date.now()}); pub(PEND+id,null); delete pending[id]; renderPending(); };
+      const no=document.createElement('button'); no.className='no'; no.textContent='✕';
+      no.onclick=()=>{ pub(PEND+id,null); delete pending[id]; renderPending(); };
+      d.append(ok,no);
+    } else {
+      const no=document.createElement('button'); no.className='no'; no.textContent='🗑️ Quitar';
+      no.onclick=()=>{ pub(APPR+id,null); delete approved[id]; renderApproved(); };
+      d.append(no);
+    }
+    return d;
+  }
+  function renderPending(){ const box=$('#revPending'); box.innerHTML='';
+    const ids=Object.keys(pending); if(!ids.length){ box.innerHTML='<div class="rev-empty">No hay juegos esperando.</div>'; return; }
+    ids.forEach(id=>box.appendChild(item(pending[id],'pending',id))); }
+  function renderApproved(){ const box=$('#revApproved'); box.innerHTML='';
+    const ids=Object.keys(approved); if(!ids.length){ box.innerHTML='<div class="rev-empty">Aún no hay juegos de la comunidad.</div>'; return; }
+    ids.forEach(id=>box.appendChild(item(approved[id],'approved',id))); }
+
+  connect(); // so approved community games show for everyone on load
 })();
 </script>
 </body>
