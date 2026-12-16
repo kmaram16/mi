@@ -832,6 +832,15 @@ const APPS = [
     url: "https://playpager.com/embed/chess/index.html"
   },
   {
+    id: "cazapollos",
+    name: "Hit the Chicken 2.0",
+    name_en: "Hit the Chicken 2.0",
+    tagline: "Caza pollos en 3D — tu propio juego KMM.",
+    tagline_en: "Hunt chickens in 3D — your own KMM game.",
+    icon: "🐔",
+    url: "https://kmaram16.github.io/arcade/cazapollos/"
+  },
+  {
     id: "cine",
     name: "Cine KMM",
     name_en: "Cine KMM",
@@ -1139,8 +1148,8 @@ render();
   const BROKER='wss://broker.emqx.io:8084/mqtt';
   const PEND='kmm-miarcade/submit/v1/';
   const APPR='kmm-miarcade/approved/v1/';
-  // SHA-256 of the owner code (default: "kamyar-jefe"). Only Kamyar knows the word.
-  const OWNER_HASH='57f7f3ecc07563b8cd15d265e86d2a78ed1046d7950548e1ece352fab5c793ad';
+  // SHA-256 of Kamyar's secret owner code. Only the hash is here; the word stays secret.
+  const OWNER_HASH='df040ef219e7b0293ebe199371b498c58d784a758d60e135b84e79b69712a9d9';
   const BAD=/\b(idiota|estupido|estúpido|puta|puto|mierda|cabron|cabrón|coño|joder|maricón|pendejo|fuck|shit|bitch|asshole|dick|nigger|faggot)\b/gi;
   const clean=s=>String(s||'').replace(BAD,m=>'*'.repeat(m.length));
   const safeUrl=u=>{ try{ const x=new URL(u); return (x.protocol==='https:'||x.protocol==='http:')?x.href:''; }catch(e){ return ''; } };
