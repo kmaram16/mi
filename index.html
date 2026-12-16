@@ -911,25 +911,28 @@ render();
   const frame=document.getElementById('pbFrame');
   const titleEl=document.getElementById('pbTitle');
   const note=document.getElementById('pbNote');
-  let curUrl='';
+  let curUrl='', noteTimer=null;
   // Hosts that refuse to run inside another page → show the "open" option at once.
-  const BLOCKED=['poki.com','crazygames.com','coolmathgames.com','nytimes.com'];
+  const BLOCKED=['poki.com','crazygames.com','coolmathgames.com','nytimes.com','gamesgames.com','miniclip.com','y8.com','kizi.com','friv.com','addictinggames.com','playgama.com','armorgames.com','agame.com','silvergames.com','lagged.com','lichess.org'];
   function hostBlocked(u){ try{ return BLOCKED.some(b=>new URL(u).hostname.endsWith(b)); }catch(e){ return false; } }
 
   function openGame(url,name){
     if(!url) return;
     curUrl=url; titleEl.textContent=name||'';
     note.classList.remove('show');
+    clearTimeout(noteTimer);
     player.classList.add('open');
     document.body.style.overflow='hidden';
     if(hostBlocked(url)){ frame.src='about:blank'; note.classList.add('show'); return; }
-    // Loads inside. Slow games (Minecraft, WebGL) just take a few seconds — we no
-    // longer cover them with a note. If a site really blocks framing, the ↗ button
-    // in the top bar opens it in its own web.
-    frame.onload=()=>{ note.classList.remove('show'); };
+    // Loads inside. Slow games (Minecraft, WebGL) take a few seconds — onload hides
+    // the note. Fallback: a site that silently refuses to frame shows the note after 9s.
+    let loaded=false;
+    frame.onload=()=>{ loaded=true; note.classList.remove('show'); };
     frame.src=url;
+    noteTimer=setTimeout(()=>{ if(!loaded) note.classList.add('show'); }, 9000);
   }
   function closeGame(){
+    clearTimeout(noteTimer);
     player.classList.remove('open');
     frame.src='about:blank';
     document.body.style.overflow='';
